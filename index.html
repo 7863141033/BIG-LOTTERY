@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayisyen Lottery</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #002395, #CE1126, #FCD116);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .app {
+      width: min(100%, 980px);
+      background: rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      color: #fff;
+    }
+    .header p {
+      margin: 6px 0 0;
+      color: #fff6c2;
+    }
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .header-actions button {
+      width: auto;
+      min-width: 160px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .mode-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: bold;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #FCD116, #ffb700);
+      color: #111;
+    }
+    .panel {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+    .card {
+      background: rgba(0,0,0,0.25);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .choose-box h2, .results-box h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+    .rules {
+      font-size: 0.95rem;
+      color: #fff6c2;
+      margin-bottom: 12px;
+    }
+    .number-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .number-btn {
+      width: 46px;
+      height: 46px;
+      border: none;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+      background: #fff;
+      color: #111;
+    }
+    .number-btn.selected {
+      background: #CE1126;
+      color: #fff;
+    }
+    .special-box {
+      margin-top: 8px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .actions button {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .primary { background: #FCD116; color: #111; }
+    .secondary { background: #fff; color: #111; }
+    .ticket-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .ticket-item {
+      background: rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.95rem;
+    }
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 10px;
+      min-height: 90px;
+    }
+    .small { font-size: 0.9rem; color: #fff6c2; }
+    a { color: #fff; }
+    @media (max-width: 800px) {
+      .panel { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>AYISYEN LOTTERY</h1>
+      <p>Jwèt lotri ayisyen ki gen style Florida Lottery ak branding Haitian.</p>
+      <div class="header-actions">
+        <button class="primary" onclick="startPlay()">Jwe kounye a</button>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="powerball">AYISYEN POWERBALL</button>
+      <button class="mode-btn" data-mode="mega">AYISYEN MEGA MILLIONS</button>
+    </div>
+
+    <div class="panel">
+      <div class="card choose-box" id="selectionPanel">
+        <h2 id="gameTitle">AYISYEN POWERBALL</h2>
+        <p id="gameRules" class="rules">Chwazi 5 nimewo (1-69) + 1 espesyal (1-26).</p>
+
+        <div>
+          <div class="number-grid" id="mainNumbers"></div>
+          <div class="special-box">
+            <div class="number-grid" id="specialNumbers"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" onclick="quickPick()">Quick Pick</button>
+          <button class="secondary" onclick="addTicket()">Add Ticket</button>
+        </div>
+      </div>
+
+      <div class="card results-box">
+        <h2>Tickets</h2>
+        <ul id="ticketList" class="ticket-list"></ul>
+        <div class="actions">
+          <button class="primary" onclick="drawNumbers()">Draw Winning Numbers</button>
+          <button class="secondary" onclick="clearTickets()">Clear All</button>
+        </div>
+        <div id="resultBox" class="result-box">
+          <div class="small">Seleksyon w la ap parèt isit la.</div>
+        </div>
+        <p class="small"><a href="https://floridalottery.com/games/winning-numbers" target="_blank">Winning Numbers</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      mode: 'powerball',
+      selectedMain: [],
+      selectedSpecial: null,
+      tickets: []
+    };
+
+    const modes = {
+      powerball: {
+        title: 'AYISYEN POWERBALL',
+        rules: 'Chwazi 5 nimewo (1-69) + 1 espesyal (1-26).',
+        mainRange: 69,
+        specialRange: 26,
+        prizeTable: [
+          { label: '5 + special', prize: 1000000 },
+          { label: '5', prize: 50000 },
+          { label: '4 + special', prize: 10000 },
+          { label: '4', prize: 100 },
+          { label: '3 + special', prize: 100 },
+          { label: '3', prize: 7 },
+          { label: '2 + special', prize: 7 },
+          { label: '1 + special', prize: 4 },
+          { label: 'special only', prize: 4 }
+        ]
+      },
+      mega: {
+        title: 'AYISYEN MEGA MILLIONS',
+        rules: 'Chwazi 5 nimewo (1-70) + 1 mega ball (1-25).',
+        mainRange: 70,
+        specialRange: 25,
+        prizeTable: [
+          { label: '5 + special', prize: 500000 },
+          { label: '5', prize: 250000 },
+          { label: '4 + special', prize: 10000 },
+          { label: '4', prize: 500 },
+          { label: '3 + special', prize: 200 },
+          { label: '3', prize: 10 },
+          { label: '2 + special', prize: 10 },
+          { label: '1 + special', prize: 4 },
+          { label: 'special only', prize: 2 }
+        ]
+      }
+    };
+
+    function getModeConfig() {
+      return modes[state.mode];
+    }
+
+    function renderMode() {
+      const config = getModeConfig();
+      document.getElementById('gameTitle').textContent = config.title;
+      document.getElementById('gameRules').textContent = config.rules;
+      renderNumberButtons();
+      renderTickets();
+    }
+
+    function renderNumberButtons() {
+      const config = getModeConfig();
+      const mainContainer = document.getElementById('mainNumbers');
+      const specialContainer = document.getElementById('specialNumbers');
+
+      mainContainer.innerHTML = '';
+      specialContainer.innerHTML = '';
+
+      for (let i = 1; i <= config.mainRange; i += 1) {
+        const btn = document.createElement('button');
+        btn.className = 'number-btn';
+        btn.textContent = i;
+        btn.onclick = () => toggleMain(i);
+        if (state.selectedMain.includes(i)) {
+          btn.classList.add('selected');
+        }
+        mainContainer.appendChild(btn);
+      }
+
+      for (let i = 1; i <= config.specialRange; i += 1) {
+        const btn = document.createElement('button');
+        btn.className = 'number-btn';
+        btn.textContent = i;
+        btn.onclick = () => toggleSpecial(i);
+        if (state.selectedSpecial === i) {
+          btn.classList.add('selected');
+        }
+        specialContainer.appendChild(btn);
+      }
+    }
+
+    function toggleMain(value) {
+      if (state.selectedMain.includes(value)) {
+        state.selectedMain = state.selectedMain.filter((n) => n !== value);
+      } else if (state.selectedMain.length < 5) {
+        state.selectedMain.push(value);
+      }
+      renderNumberButtons();
+    }
+
+    function toggleSpecial(value) {
+      state.selectedSpecial = state.selectedSpecial === value ? null : value;
+      renderNumberButtons();
+    }
+
+    function quickPick() {
+      const config = getModeConfig();
+      const main = new Set();
+      while (main.size < 5) {
+        main.add(Math.floor(Math.random() * config.mainRange) + 1);
+      }
+      state.selectedMain = Array.from(main).sort((a, b) => a - b);
+      state.selectedSpecial = Math.floor(Math.random() * config.specialRange) + 1;
+      renderNumberButtons();
+    }
+
+    function startPlay() {
+      quickPick();
+      document.getElementById('selectionPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('resultBox').innerHTML = '<div class="small">Nimewo yo chwazi otomatikman. Klike Add Ticket pou ajoute tikè.</div>';
+    }
+
+    function addTicket() {
+      const config = getModeConfig();
+      if (state.selectedMain.length < 5 || state.selectedSpecial === null) {
+        document.getElementById('resultBox').innerHTML = '<div class="small">Chwazi 5 nimewo prensipal ak 1 espesyal anvan ou ajoute tikè.</div>';
+        return;
+      }
+
+      const ticket = {
+        main: [...state.selectedMain],
+        special: state.selectedSpecial,
+        label: config.title
+      };
+      state.tickets.push(ticket);
+      renderTickets();
+      document.getElementById('resultBox').innerHTML = '<div class="small">Tikè ajoute avèk siksè.</div>';
+    }
+
+    function renderTickets() {
+      const list = document.getElementById('ticketList');
+      if (!state.tickets.length) {
+        list.innerHTML = '<li class="ticket-item">Pa gen tikè ankò. Ajoute youn.</li>';
+        return;
+      }
+
+      list.innerHTML = '';
+      state.tickets.forEach((ticket, index) => {
+        const item = document.createElement('li');
+        item.className = 'ticket-item';
+        item.innerHTML = `<strong>Tikè ${index + 1}</strong><br>${ticket.main.join(', ')} + ${ticket.label.includes('POWERBALL') ? 'PB' : 'MB'} ${ticket.special}`;
+        list.appendChild(item);
+      });
+    }
+
+    function clearTickets() {
+      state.tickets = [];
+      renderTickets();
+      document.getElementById('resultBox').innerHTML = '<div class="small">Tout tikè yo retire.</div>';
+    }
+
+    function drawNumbers() {
+      if (!state.tickets.length) {
+        document.getElementById('resultBox').innerHTML = '<div class="small">Ajoute yon tikè anvan ou fè rale a.</div>';
+        return;
+      }
+
+      const config = getModeConfig();
+      const winningMain = [];
+      while (winningMain.length < 5) {
+        const num = Math.floor(Math.random() * config.mainRange) + 1;
+        if (!winningMain.includes(num)) {
+          winningMain.push(num);
+        }
+      }
+      winningMain.sort((a, b) => a - b);
+      const winningSpecial = Math.floor(Math.random() * config.specialRange) + 1;
+
+      let html = `<div class="small">Nimewo genyen yo: ${winningMain.join(', ')} + ${config.title.includes('POWERBALL') ? 'PB' : 'MB'} ${winningSpecial}</div><br>`;
+
+      state.tickets.forEach((ticket, index) => {
+        const mainMatches = ticket.main.filter((n) => winningMain.includes(n)).length;
+        const specialMatch = ticket.special === winningSpecial;
+        const prize = calculatePrize(mainMatches, specialMatch, config);
+        html += `<div class="small">Tikè ${index + 1}: ${mainMatches} nimewo prensipal, ${specialMatch ? 'special match' : 'no special match'} — <strong>${prize === 0 ? 'Pa genyen' : 'Ou genyen ' + prize}</strong></div>`;
+      });
+
+      document.getElementById('resultBox').innerHTML = html;
+    }
+
+    function calculatePrize(mainMatches, specialMatch, config) {
+      if (mainMatches === 5 && specialMatch) return config.prizeTable[0].prize;
+      if (mainMatches === 5) return config.prizeTable[1].prize;
+      if (mainMatches === 4 && specialMatch) return config.prizeTable[2].prize;
+      if (mainMatches === 4) return config.prizeTable[3].prize;
+      if (mainMatches === 3 && specialMatch) return config.prizeTable[4].prize;
+      if (mainMatches === 3) return config.prizeTable[5].prize;
+      if (mainMatches === 2 && specialMatch) return config.prizeTable[6].prize;
+      if (mainMatches === 1 && specialMatch) return config.prizeTable[7].prize;
+      if (specialMatch) return config.prizeTable[8].prize;
+      return 0;
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        state.selectedMain = [];
+        state.selectedSpecial = null;
+        renderMode();
+      });
+    });
+
+    renderMode();
+    startPlay();
+  </script>
+</body>
+</html>
